@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e, #fecfef, #ffecd2);
+            color: #d63384;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        button {
+            padding: 1rem 2rem;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        #yes-btn {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+        }
+
+        #yes-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        #no-btn {
+            background: linear-gradient(45deg, #a8e6cf, #dcedc8);
+            color: #333;
+            position: absolute;
+            transition: none;
+        }
+
+        .question-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .question-section.active {
+            display: flex;
+        }
+
+        .question {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        input, select {
+            padding: 0.5rem;
+            font-size: 1.2rem;
+            border: 2px solid #d63384;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            width: 300px;
+        }
+
+        .next-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .summary {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .summary.active {
+            display: flex;
+        }
+
+        .summary p {
+            font-size: 1.5rem;
+            margin: 0.5rem 0;
+        }
+
+        .celebration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 2rem;
+            color: #ff6b6b;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 1.5rem;
+            color: #feca57;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="landing" class="landing">
+            <h1>Will you be my Valentine? ❤️</h1>
+            <div class="buttons">
+                <button id="yes-btn">YES</button>
+                <button id="no-btn">NO</button>
+            </div>
+        </div>
+
+        <div id="question1" class="question-section">
+            <div class="question">Kapan kita ngedate bersama? 📅</div>
+            <input type="date" id="date-input">
+            <button class="next-btn" data-next="question2">Next</button>
+        </div>
+
+        <div id="question2" class="question-section">
+            <div class="question">Nonton film apa bareng? 🎬</div>
+            <input type="text" id="movie-input" placeholder="Masukkan judul film">
+            <button class="next-btn" data-next="question3">Next</button>
+        </div>
+
+        <div id="question3" class="question-section">
+            <div class="question">Liburan ke mana di masa depan? ✈️</div>
+            <input type="text" id="trip-input" placeholder="Masukkan destinasi">
+            <button class="next-btn" data-next="summary">Finish</button>
+        </div>
+
+        <div id="summary" class="summary">
+            <h2>Ringkasan Jawabanmu:</h2>
+            <p>Tanggal Ngedate: <span id="summary-date"></span></p>
+            <p>Film yang Akan Ditonton: <span id="summary-movie"></span></p>
+            <p>Destinasi Liburan: <span id="summary-trip"></span></p>
+            <p>Aku nggak sabar menjalani semuanya bareng kamu ❤️</p>
+            <button id="save-btn">Screenshot This Page</button>
+        </div>
+
+        <div class="celebration" id="celebration"></div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const landing = document.getElementById('landing');
+        const question1 = document.getElementById('question1');
+        const question2 = document.getElementById('question2');
+        const question3 = document.getElementById('question3');
+        const summary = document.getElementById('summary');
+        const celebration = document.getElementById('celebration');
+        const nextBtns = document.querySelectorAll('.next-btn');
+        const saveBtn = document.getElementById('save-btn');
+
+        let answers = {};
+
+        // NO button behavior: move away from cursor
+        document.addEventListener('mousemove', (e) => {
+            const rect = noBtn.getBoundingClientRect();
+            const btnCenterX = rect.left + rect.width / 2;
+            const btnCenterY = rect.top + rect.height / 2;
+            const distance = Math.sqrt((e.clientX - btnCenterX) ** 2 + (e.clientY - btnCenterY) ** 2);
+
+            if (distance < 100) {
+                const angle = Math.random() * 2 * Math.PI;
+                const newX = Math.cos(angle) * 200;
+                const newY = Math.sin(angle) * 200;
+                noBtn.style.transform = `translate(${newX}px, ${newY}px)`;
+                noBtn.style.transition = 'transform 0.5s ease';
+            }
+        });
+
+        // YES button click
+        yesBtn.addEventListener('click', () => {
+            landing.classList.add('hidden');
+            question1.classList.add('active');
+            startCelebration();
+        });
+
+        // Next buttons
+        nextBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const current = btn.closest('.question-section');
+                const nextId = btn.getAttribute('data-next');
+                const next = document.getElementById(nextId);
+
+                if (current.id === 'question1') answers.date = document.getElementById('date-input').value;
+                if (current.id === 'question2') answers.movie = document.getElementById('movie-input').value;
+                if (current.id === 'question3') answers.trip = document.getElementById('trip-input').value;
+
+                current.classList.remove('active');
+                if (next) next.classList.add('active');
+            });
+        });
+
+        // Summary
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('next-btn') && e.target.getAttribute('data-next') === 'summary') {
+                document.getElementById('summary-date').textContent = answers.date || 'Belum diisi';
+                document.getElementById('summary-movie').textContent = answers.movie || 'Belum diisi';
+                document.getElementById('summary-trip').textContent = answers.trip || 'Belum diisi';
+            }
+        });
+
+        // Celebration effect
+        function startCelebration() {
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.textContent = '❤️';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 3 + 's';
+                celebration.appendChild(heart);
+            }
+            for (let i = 0; i < 20; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('sparkle');
+                sparkle.textContent = '✨';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.animationDelay = Math.random() * 2 + 's';
+                celebration.appendChild(sparkle);
+            }
+        }
+
+        // Save button (simple screenshot prompt)
+        saveBtn.addEventListener('click', () => {
+            alert('Tekan Ctrl+S untuk menyimpan halaman ini sebagai screenshot!');
+        });
+    </script>
+</body>
+</html>
